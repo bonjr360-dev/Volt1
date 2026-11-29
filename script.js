@@ -1004,3 +1004,555 @@ document.addEventListener("DOMContentLoaded", function () {
     displayAppliances();
 
 });
+// ================================
+// TRANSFORMER CALCULATOR
+// ================================
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    const transformerType = document.getElementById("transformerType");
+    const transformerConnection = document.getElementById("transformerConnection");
+    const transformerVectorGroup = document.getElementById("transformerVectorGroup");
+    const ratingInput = document.getElementById("transformerRating");
+    const ratingUnit = document.getElementById("transformerRatingUnit");
+
+    const primaryVoltage = document.getElementById("transformerPrimaryVoltage");
+    const secondaryVoltage = document.getElementById("transformerSecondaryVoltage");
+
+    const impedanceInput = document.getElementById("transformerImpedance");
+    const actualLoadInput = document.getElementById("transformerActualLoad");
+
+    const calculateButton = document.getElementById("transformerCalculateBtn");
+    const result = document.getElementById("transformerResult");
+    const loadingVisual = document.getElementById("transformerLoadingVisual");
+const loadingBar = document.getElementById("transformerLoadingBar");
+const loadingPercentageDisplay = document.getElementById("transformerLoadingPercentage");
+const loadingStatus = document.getElementById("transformerLoadingStatus");
+// Transformer Efficiency inputs
+const outputPowerInput = document.getElementById("transformerOutputPower");
+const ironLossInput = document.getElementById("transformerIronLoss");
+const copperLossInput = document.getElementById("transformerCopperLoss");
+
+// Transformer Voltage Regulation inputs
+const noLoadVoltageInput = document.getElementById("transformerNoLoadVoltage");
+const fullLoadVoltageInput = document.getElementById("transformerFullLoadVoltage");
+function updateConnectionAvailability() {
+
+    if (transformerType.value === "single") {
+
+        transformerConnection.disabled = true;
+
+    } else {
+
+        transformerConnection.disabled = false;
+
+    }
+
+}
+const vectorGroups = {
+
+    YY: [
+        { value: "Yy0", label: "Yy0 - 0°" },
+        { value: "Yy6", label: "Yy6 - 180°" }
+    ],
+
+    DD: [
+        { value: "Dd0", label: "Dd0 - 0°" },
+        { value: "Dd6", label: "Dd6 - 180°" }
+    ],
+
+    YD: [
+        { value: "Yd1", label: "Yd1 - 30° lag" },
+        { value: "Yd11", label: "Yd11 - 30° lead" }
+    ],
+
+    DY: [
+        { value: "Dy1", label: "Dy1 - 30° lag" },
+        { value: "Dy11", label: "Dy11 - 30° lead" }
+    ]
+
+};
+function updateVectorGroups() {
+
+    const connection = transformerConnection.value;
+
+    transformerVectorGroup.innerHTML =
+        '<option value="">Select Vector Group</option>';
+
+    if (transformerType.value === "single") {
+
+        transformerVectorGroup.disabled = true;
+        return;
+
+    }
+
+    transformerVectorGroup.disabled = false;
+
+    vectorGroups[connection].forEach(group => {
+
+        const option = document.createElement("option");
+
+        option.value = group.value;
+        option.textContent = group.label;
+
+        transformerVectorGroup.appendChild(option);
+
+    });
+
+}
+transformerType.addEventListener("change", function () {
+
+    updateConnectionAvailability();
+    updateVectorGroups();
+
+});
+
+transformerConnection.addEventListener("change", updateVectorGroups);
+
+updateConnectionAvailability();
+updateVectorGroups();
+    calculateButton.addEventListener("click", function () {
+
+        const type = transformerType.value;
+        if (type === "three" && !transformerVectorGroup.value) {
+    alert("Please select a transformer vector group.");
+    return;
+}
+        const rating = Number(ratingInput.value);
+        const unit = ratingUnit.value;
+
+        const V1 = Number(primaryVoltage.value);
+        const V2 = Number(secondaryVoltage.value);
+
+        const impedance = Number(impedanceInput.value);
+        const actualLoad = Number(actualLoadInput.value);
+
+
+        // Validate transformer rating
+        if (
+            ratingInput.value === "" ||
+            !Number.isFinite(rating) ||
+            rating <= 0
+        ) {
+            alert("Please enter a valid transformer rating.");
+            return;
+        }
+
+        // Validate voltages
+        if (
+            primaryVoltage.value === "" ||
+            secondaryVoltage.value === "" ||
+            !Number.isFinite(V1) ||
+            !Number.isFinite(V2) ||
+            V1 <= 0 ||
+            V2 <= 0
+        ) {
+            alert("Please enter valid primary and secondary voltages.");
+            return;
+        }
+
+
+        // Convert transformer rating to VA
+        let ratingVA;
+
+        if (unit === "VA") {
+            ratingVA = rating;
+        } else if (unit === "kVA") {
+            ratingVA = rating * 1000;
+        } else if (unit === "MVA") {
+            ratingVA = rating * 1000000;
+        }
+        // Validate converted transformer rating
+if (!Number.isFinite(ratingVA) || ratingVA <= 0) {
+    alert("Invalid transformer rating or rating unit.");
+    return;
+}
+
+
+        // Calculate rated currents
+        let primaryCurrent;
+        let secondaryCurrent;
+
+        if (type === "single") {
+
+            primaryCurrent = ratingVA / V1;
+            secondaryCurrent = ratingVA / V2;
+
+        } else {
+
+            primaryCurrent = ratingVA / (Math.sqrt(3) * V1);
+            secondaryCurrent = ratingVA / (Math.sqrt(3) * V2);
+
+        }
+
+
+        // Voltage transformation ratio
+        const transformationRatio = V1 / V2;
+        // Transformer connection configuration
+
+// Transformer connection and vector group
+
+let connectionName = "Not applicable";
+let vectorGroupName = "Not applicable";
+let phaseDisplacement = "Not applicable";
+
+if (type === "three") {
+
+    const connection = transformerConnection.value;
+    const vectorGroup = transformerVectorGroup.value;
+
+    const connections = {
+        YY: "Star-Star (Y-Y)",
+        DD: "Delta-Delta (Δ-Δ)",
+        YD: "Star-Delta (Y-Δ)",
+        DY: "Delta-Star (Δ-Y)"
+    };
+
+   const clockNumbers = {
+    Yy0: 0,
+    Yy6: 180,
+    Dd0: 0,
+    Dd6: 180,
+    Yd1: -30,
+    Yd11: 30,
+    Dy1: -30,
+    Dy11: 30
+};
+
+    if (!vectorGroup || clockNumbers[vectorGroup] === undefined) {
+        alert("Please select a transformer vector group.");
+        return;
+    }
+
+    connectionName = connections[connection];
+    vectorGroupName = vectorGroup;
+
+    const clockNumber = Number(vectorGroup.slice(-1));
+
+    phaseDisplacement = clockNumbers[vectorGroup] + "°";
+
+}
+
+
+        // Transformer loading
+        let loadingPercentage = null;
+        let remainingCapacity = null;
+        let overloadPercentage = null;
+        // Reset loading visualization before each calculation
+loadingVisual.style.display = "none";
+loadingBar.style.width = "0%";
+loadingPercentageDisplay.textContent = "";
+loadingStatus.textContent = "";
+
+        if (actualLoadInput.value !== "") {
+
+            if (!Number.isFinite(actualLoad) || actualLoad < 0) {
+                alert("Please enter a valid actual load.");
+                return;
+            }
+
+            const actualLoadVA = actualLoad * 1000;
+
+            loadingPercentage = (actualLoadVA / ratingVA) * 100;
+            // Update transformer loading visualization
+loadingVisual.style.display = "block";
+
+const visualPercentage = Math.min(loadingPercentage, 100);
+
+loadingBar.style.width = visualPercentage + "%";
+
+if (loadingPercentage < 80) {
+
+    loadingBar.style.background = "#22c55e";
+    loadingStatus.textContent = "NORMAL LOADING";
+    loadingStatus.style.color = "#16a34a";
+
+} else if (loadingPercentage <= 100) {
+
+    loadingBar.style.background = "#f59e0b";
+    loadingStatus.textContent = "HIGH LOADING";
+    loadingStatus.style.color = "#d97706";
+
+} else {
+
+    loadingBar.style.background = "#ef4444";
+    loadingStatus.textContent = "OVERLOADED";
+    loadingStatus.style.color = "#dc2626";
+
+}
+
+loadingPercentageDisplay.textContent =
+    "Transformer Loading: " + loadingPercentage.toFixed(2) + "%";
+
+            remainingCapacity = ratingVA - actualLoadVA;
+
+            overloadPercentage = loadingPercentage > 100
+                ? loadingPercentage - 100
+                : 0;
+        }
+
+
+        // Short-circuit current estimate
+        let shortCircuitCurrent = null;
+
+        if (impedanceInput.value !== "") {
+
+            if (
+                !Number.isFinite(impedance) ||
+                impedance <= 0
+            ) {
+                alert("Please enter a valid transformer impedance percentage.");
+                return;
+            }
+
+            const impedancePU = impedance / 100;
+
+            shortCircuitCurrent = secondaryCurrent / impedancePU;
+        }
+        // ==================================
+// TRANSFORMER EFFICIENCY
+// ==================================
+
+let efficiency = null;
+let totalLosses = null;
+let inputPower = null;
+
+const efficiencyInputs = [
+    outputPowerInput,
+    ironLossInput,
+    copperLossInput
+];
+
+const efficiencyEntered = efficiencyInputs.some(
+    input => input.value.trim() !== ""
+);
+
+if (efficiencyEntered) {
+
+    const outputPower = Number(outputPowerInput.value);
+    const ironLoss = Number(ironLossInput.value);
+    const copperLoss = Number(copperLossInput.value);
+
+    if (
+        efficiencyInputs.some(input => input.value.trim() === "") ||
+        !Number.isFinite(outputPower) ||
+        !Number.isFinite(ironLoss) ||
+        !Number.isFinite(copperLoss) ||
+        outputPower <= 0 ||
+        ironLoss < 0 ||
+        copperLoss < 0
+    ) {
+        alert("Enter valid output power and transformer losses.");
+        return;
+    }
+
+    totalLosses = ironLoss + copperLoss;
+
+    inputPower = outputPower + (totalLosses / 1000);
+
+    efficiency = (outputPower / inputPower) * 100;
+}
+
+
+// ==================================
+// TRANSFORMER VOLTAGE REGULATION
+// ==================================
+
+let voltageRegulation = null;
+
+const regulationInputs = [
+    noLoadVoltageInput,
+    fullLoadVoltageInput
+];
+
+const regulationEntered = regulationInputs.some(
+    input => input.value.trim() !== ""
+);
+
+if (regulationEntered) {
+
+    const noLoadVoltage = Number(noLoadVoltageInput.value);
+    const fullLoadVoltage = Number(fullLoadVoltageInput.value);
+
+    if (
+        regulationInputs.some(input => input.value.trim() === "") ||
+        !Number.isFinite(noLoadVoltage) ||
+        !Number.isFinite(fullLoadVoltage) ||
+        noLoadVoltage <= 0 ||
+        fullLoadVoltage <= 0
+    ) {
+        alert("Enter valid no-load and full-load voltages.");
+        return;
+    }
+
+    voltageRegulation =
+        ((noLoadVoltage - fullLoadVoltage) / fullLoadVoltage) * 100;
+
+}
+
+// Convert transformer rating to kVA
+const ratingKVA =
+    Number(ratingInput.value) *
+    (ratingUnit.value === "VA" ? 0.001 :
+     ratingUnit.value === "MVA" ? 1000 : 1);
+        // Format outputs
+        const formatNumber = (number) =>
+            number.toLocaleString("en-US", {
+                maximumFractionDigits: 2
+            });
+
+
+        // Display results
+       result.innerHTML  = `
+
+            <h3>Transformer Calculation Results</h3>
+            <div class="transformer-result-card">
+    <h4>Transformer Rating</h4>
+    <p>${formatNumber(ratingKVA)} kVA</p>
+    <small>Rated apparent power capacity</small>
+</div>
+
+            <h4>Rated Current</h4>
+
+           <div class="transformer-result-card">
+    <h4>Primary Full-Load Current</h4>
+    <p>${formatNumber(primaryCurrent)} A</p>
+    <small>Rated current on the primary side</small>
+</div>
+
+           <div class="transformer-result-card">
+    <h4>Secondary Full-Load Current</h4>
+    <p>${formatNumber(secondaryCurrent)} A</p>
+    <small>Rated current on the secondary side</small>
+</div>
+
+           <div class="transformer-result-card">
+    <h4>Voltage Transformation Ratio</h4>
+    <p>${formatNumber(transformationRatio)} : 1</p>
+    <small>Primary-to-secondary voltage ratio</small>
+</div>
+<h4>Transformer Connection</h4>
+
+<p>
+    <strong>Connection:</strong>
+    ${connectionName}
+</p>
+
+<p>
+    <strong>Vector Group:</strong>
+    ${vectorGroupName}
+</p>
+
+<p>
+    <strong>Phase Displacement:</strong>
+    ${phaseDisplacement}
+</p>
+
+            <p>
+                <strong>Voltage Difference:</strong>
+                ${formatNumber(V1 - V2)} V
+            </p>
+
+  ${loadingPercentage !== null ? `
+
+    <h4 class="transformer-section-title">Transformer Loading</h4>
+
+    <div class="transformer-result-grid">
+
+        <div class="transformer-result-card">
+            <h4>Loading Percentage</h4>
+            <p>${formatNumber(loadingPercentage)} %</p>
+            <small>Percentage of rated capacity in use</small>
+        </div>
+
+        <div class="transformer-result-card">
+            <h4>Remaining Capacity</h4>
+            <p>${formatNumber(remainingCapacity / 1000)} kVA</p>
+            <small>Available apparent power capacity</small>
+        </div>
+
+    </div>
+                ${
+                    loadingPercentage > 100
+                    ? `
+                        <p style="color:red;">
+                            <strong>Overloaded by:</strong>
+                            ${formatNumber(overloadPercentage)} %
+                        </p>
+                    `
+                    : `
+                        <p style="color:green;">
+                            <strong>Operating within rated capacity.</strong>
+                        </p>
+                    `
+                }
+
+            ` : ""}
+
+            ${shortCircuitCurrent !== null ? `
+
+    <h4 class="transformer-section-title">Short-Circuit Estimation</h4>
+
+    <div class="transformer-result-card">
+        <h4>Estimated Secondary Short-Circuit Current</h4>
+        <p>${formatNumber(shortCircuitCurrent)} A</p>
+        <small>Approximate current at transformer secondary terminals</small>
+    </div>
+
+                <small>
+                    This is an approximate value assuming an infinite primary supply
+                    and a short circuit at the transformer secondary terminals.
+                </small>
+
+            ` : ""}
+${efficiency !== null ? `
+
+    <h4 class="transformer-section-title">Transformer Efficiency Results</h4>
+
+    <div class="transformer-result-grid">
+
+        <div class="transformer-result-card">
+            <h4>Transformer Efficiency</h4>
+            <p>${formatNumber(efficiency)} %</p>
+            <small>Ratio of output power to input power</small>
+        </div>
+
+        <div class="transformer-result-card">
+            <h4>Total Losses</h4>
+            <p>${formatNumber(totalLosses)} W</p>
+            <small>Iron losses + copper losses</small>
+        </div>
+
+        <div class="transformer-result-card">
+            <h4>Input Power</h4>
+            <p>${formatNumber(inputPower)} kW</p>
+            <small>Total power supplied to the transformer</small>
+        </div>
+
+        <div class="transformer-result-card">
+            <h4>Output Power</h4>
+            <p>${formatNumber(Number(outputPowerInput.value))} kW</p>
+            <small>Useful power delivered to the load</small>
+        </div>
+
+    </div>
+
+` : ""}
+
+${voltageRegulation !== null ? `
+
+    <h4 class="transformer-section-title">Transformer Voltage Regulation</h4>
+
+    <div class="transformer-result-card">
+        <h4>Voltage Regulation</h4>
+        <p>${formatNumber(voltageRegulation)} %</p>
+        <small>Change in secondary voltage from no-load to full-load</small>
+    </div>
+
+` : ""}
+
+        `;
+
+    });
+
+});

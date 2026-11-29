@@ -354,3 +354,87 @@ console.log(
     <div id="energyResult"></div>
 
 </section>
+<section class="calculator">
+
+    <h2>Transformer Calculator</h2>
+
+    <label for="transformerType">Transformer Type</label>
+    <select id="transformerType">
+        <option value="single">Single-Phase</option>
+        <option value="three">Three-Phase</option>
+    </select>
+    <label for="transformerConnection">Transformer Connection</label>
+
+<select id="transformerConnection">
+    <option value="YY">Star-Star (Y-Y)</option>
+    <option value="DD">Delta-Delta (Δ-Δ)</option>
+    <option value="YD">Star-Delta (Y-Δ)</option>
+    <option value="DY">Delta-Star (Δ-Y)</option>
+</select>
+<label for="transformerVectorGroup">Transformer Vector Group</label>
+
+<select id="transformerVectorGroup" disabled>
+    <option value="">Select Vector Group</option>
+</select>
+
+    <label for="transformerRating">Transformer Rating</label>
+    <input type="number" id="transformerRating" placeholder="Enter transformer rating">
+
+    <select id="transformerRatingUnit">
+        <option value="VA">VA</option>
+        <option value="kVA" selected>kVA</option>
+        <option value="MVA">MVA</option>
+    </select>
+
+    <label for="transformerPrimaryVoltage">Primary Voltage (V)</label>
+    <input type="number" id="transformerPrimaryVoltage" placeholder="Enter primary voltage">
+
+    <label for="transformerSecondaryVoltage">Secondary Voltage (V)</label>
+    <input type="number" id="transformerSecondaryVoltage" placeholder="Enter secondary voltage">
+
+    <label for="transformerImpedance">Transformer Impedance (%)</label>
+    <input type="number" id="transformerImpedance" placeholder="e.g. 6">
+
+    <label for="transformerActualLoad">Actual Load (kVA)</label>
+    <input type="number" id="transformerActualLoad" placeholder="Enter actual load">
+<hr>
+
+<h3>Transformer Efficiency Calculator</h3>
+
+<label for="transformerOutputPower">Output Power (kW)</label>
+<input type="number" id="transformerOutputPower" placeholder="Enter output power">
+
+<label for="transformerIronLoss">Iron Loss (W)</label>
+<input type="number" id="transformerIronLoss" placeholder="Enter iron loss">
+
+<label for="transformerCopperLoss">Copper Loss (W)</label>
+<input type="number" id="transformerCopperLoss" placeholder="Enter copper loss">
+
+<hr>
+
+<h3>Transformer Voltage Regulation</h3>
+
+<label for="transformerNoLoadVoltage">No-Load Voltage (V)</label>
+<input type="number" id="transformerNoLoadVoltage" placeholder="Enter no-load voltage">
+
+<label for="transformerFullLoadVoltage">Full-Load Voltage (V)</label>
+<input type="number" id="transformerFullLoadVoltage" placeholder="Enter full-load voltage">
+    <button id="transformerCalculateBtn">Calculate</button>
+
+  <div id="transformerResult" class="transformer-results"></div>
+
+<div id="transformerLoadingVisual" style="display: none;">
+
+    <h3>Transformer Loading Status</h3>
+
+    <div class="loading-bar-container">
+        <div id="transformerLoadingBar" class="loading-bar"></div>
+    </div>
+
+    <p id="transformerLoadingPercentage"></p>
+
+    <h3 id="transformerLoadingStatus"></h3>
+
+</div>
+
+</section>
