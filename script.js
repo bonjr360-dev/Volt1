@@ -1556,3 +1556,467 @@ ${voltageRegulation !== null ? `
     });
 
 });
+// ==================================
+// ELECTRICAL FAULT CURRENT CALCULATOR
+// ==================================
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    const faultType = document.getElementById("faultType");
+    const faultVoltage = document.getElementById("faultVoltage");
+    const faultVoltageType = document.getElementById("faultVoltageType");
+
+// Positive sequence impedance
+const positiveResistance = document.getElementById("positiveResistance");
+const positiveReactance = document.getElementById("positiveReactance");
+
+// Negative sequence impedance
+const negativeResistance = document.getElementById("negativeResistance");
+const negativeReactance = document.getElementById("negativeReactance");
+
+// Zero sequence impedance
+const zeroResistance = document.getElementById("zeroResistance");
+const zeroReactance = document.getElementById("zeroReactance");
+
+    const faultCalculateBtn = document.getElementById("faultCalculateBtn");
+    const faultResult = document.getElementById("faultResult");
+    // Fault type descriptions
+const faultDescriptions = {
+    threePhase: "Three-Phase Fault",
+    singleGround: "Single Line-to-Ground Fault",
+    lineLine: "Line-to-Line Fault",
+    doubleGround: "Double Line-to-Ground Fault"
+};
+// Create complex sequence impedances
+function getSequenceImpedances() {
+
+    const Z1 = {
+        re: Number(positiveResistance.value),
+        im: Number(positiveReactance.value)
+    };
+
+    const Z2 = {
+        re: Number(negativeResistance.value),
+        im: Number(negativeReactance.value)
+    };
+
+    const Z0 = {
+        re: Number(zeroResistance.value),
+        im: Number(zeroReactance.value)
+    };
+
+    return { Z1, Z2, Z0 };
+}
+// Complex number operations
+
+function complexAdd(a, b) {
+    return {
+        re: a.re + b.re,
+        im: a.im + b.im
+    };
+}
+// Subtract complex numbers
+function complexSubtract(a, b) {
+    return {
+        re: a.re - b.re,
+        im: a.im - b.im
+    };
+}
+
+// Multiply a complex number by a real number
+function complexScale(z, scalar) {
+    return {
+        re: z.re * scalar,
+        im: z.im * scalar
+    };
+}
+
+function complexMultiply(a, b) {
+    return {
+        re: a.re * b.re - a.im * b.im,
+        im: a.re * b.im + a.im * b.re
+    };
+}
+
+function complexDivide(a, b) {
+
+    const denominator = b.re * b.re + b.im * b.im;
+
+    if (denominator < 1e-12) {
+        throw new Error("Invalid impedance: division by zero.");
+    }
+
+    return {
+        re: (a.re * b.re + a.im * b.im) / denominator,
+        im: (a.im * b.re - a.re * b.im) / denominator
+    };
+}
+
+// Calculate magnitude of a complex number
+function complexMagnitude(z) {
+    return Math.sqrt(z.re * z.re + z.im * z.im);
+}
+// Validate fault calculator inputs
+function validateFaultInputs() {
+
+    const requiredInputs = [
+        faultVoltage,
+        positiveResistance,
+        positiveReactance,
+        negativeResistance,
+        negativeReactance,
+        zeroResistance,
+        zeroReactance
+    ];
+
+    // Check for empty or invalid inputs
+    for (const input of requiredInputs) {
+
+        if (input.value.trim() === "") {
+            alert("Please fill in all voltage and impedance fields.");
+            input.focus();
+            return false;
+        }
+
+        if (!Number.isFinite(Number(input.value))) {
+            alert("Please enter valid numerical values.");
+            input.focus();
+            return false;
+        }
+    }
+
+    // Check system voltage
+    if (Number(faultVoltage.value) <= 0) {
+        alert("System voltage must be greater than zero.");
+        faultVoltage.focus();
+        return false;
+    }
+
+    // Check resistance values
+    const resistanceInputs = [
+        positiveResistance,
+        negativeResistance,
+        zeroResistance
+    ];
+
+    for (const input of resistanceInputs) {
+
+        if (Number(input.value) < 0) {
+            alert("Resistance values cannot be negative.");
+            input.focus();
+            return false;
+        }
+    }
+
+    return true;
+}
+// Convert entered voltage to phase voltage
+function getPhaseVoltage() {
+
+    const voltage = Number(faultVoltage.value);
+
+    if (faultVoltageType.value === "line") {
+        return voltage / Math.sqrt(3);
+    }
+
+    return voltage;
+}
+// Calculate three-phase fault current
+function calculateThreePhaseFault(Z1, phaseVoltage) {
+
+    const impedanceMagnitude = complexMagnitude(Z1);
+
+    if (impedanceMagnitude < 1e-12) {
+        throw new Error("Positive sequence impedance cannot be zero.");
+    }
+
+    const faultCurrent = phaseVoltage / impedanceMagnitude;
+
+    return faultCurrent;
+}
+// Calculate single line-to-ground fault current
+function calculateSingleGroundFault(Z1, Z2, Z0, phaseVoltage) {
+
+    const totalImpedance = complexAdd(
+        complexAdd(Z1, Z2),
+        Z0
+    );
+
+    const impedanceMagnitude = complexMagnitude(totalImpedance);
+
+    if (impedanceMagnitude < 1e-12) {
+        throw new Error("Total sequence impedance cannot be zero.");
+    }
+
+    const faultCurrent = (3 * phaseVoltage) / impedanceMagnitude;
+
+    return faultCurrent;
+}
+// Calculate line-to-line fault current
+function calculateLineLineFault(Z1, Z2, phaseVoltage) {
+
+    const totalImpedance = complexAdd(Z1, Z2);
+
+    const impedanceMagnitude = complexMagnitude(totalImpedance);
+
+    if (impedanceMagnitude < 1e-12) {
+        throw new Error("Total sequence impedance cannot be zero.");
+    }
+
+    const faultCurrent =
+        (Math.sqrt(3) * phaseVoltage) / impedanceMagnitude;
+
+    return faultCurrent;
+}
+// Calculate double line-to-ground fault current
+function calculateDoubleGroundFault(Z1, Z2, Z0, phaseVoltage) {
+
+    // Calculate Z2 + Z0
+    const Z2plusZ0 = complexAdd(Z2, Z0);
+
+    // Calculate parallel combination of Z2 and Z0
+    const parallelImpedance = complexDivide(
+        complexMultiply(Z2, Z0),
+        Z2plusZ0
+    );
+
+    // Calculate total impedance
+    const totalImpedance = complexAdd(Z1, parallelImpedance);
+
+    if (complexMagnitude(totalImpedance) < 1e-12) {
+        throw new Error("Total sequence impedance cannot be zero.");
+    }
+
+    // Positive sequence current
+    const I1 = complexDivide(
+        { re: phaseVoltage, im: 0 },
+        totalImpedance
+    );
+
+    // Negative sequence current
+    const I2 = complexScale(
+        complexMultiply(
+            I1,
+            complexDivide(Z0, Z2plusZ0)
+        ),
+        -1
+    );
+
+    // Zero sequence current
+    const I0 = complexScale(
+        complexMultiply(
+            I1,
+            complexDivide(Z2, Z2plusZ0)
+        ),
+        -1
+    );
+
+    // Ground current magnitude
+    const groundCurrent = 3 * complexMagnitude(I0);
+
+    return {
+        I1: complexMagnitude(I1),
+        I2: complexMagnitude(I2),
+        I0: complexMagnitude(I0),
+        groundCurrent: groundCurrent
+    };
+}
+// Handle fault current calculation button
+faultCalculateBtn.addEventListener("click", function () {
+
+    // Validate inputs
+    if (!validateFaultInputs()) {
+        return;
+    }
+
+    try {
+
+        // Get sequence impedances
+        const { Z1, Z2, Z0 } = getSequenceImpedances();
+
+        // Get phase voltage
+        const phaseVoltage = getPhaseVoltage();
+
+        // Get line voltage
+        const lineVoltage = faultVoltageType.value === "line"
+            ? Number(faultVoltage.value)
+            : phaseVoltage * Math.sqrt(3);
+
+        // Get selected fault type
+        const type = faultType.value;
+        // Set appropriate fault current label
+const faultCurrentLabels = {
+    threePhase: "Three-Phase Fault Current",
+    singleGround: "Ground Fault Current",
+    lineLine: "Line-to-Line Fault Current",
+    doubleGround: "Ground Current"
+};
+
+const currentLabel = faultCurrentLabels[type];
+
+        let faultCurrent = 0;
+        let equivalentImpedance = 0;
+        let additionalResults = "";
+let result = null;
+
+        // Three-phase fault
+        if (type === "threePhase") {
+
+            faultCurrent = calculateThreePhaseFault(Z1, phaseVoltage);
+
+            equivalentImpedance = complexMagnitude(Z1);
+
+        }
+
+        // Single line-to-ground fault
+        else if (type === "singleGround") {
+
+            const totalImpedance = complexAdd(
+                complexAdd(Z1, Z2),
+                Z0
+            );
+
+            faultCurrent = calculateSingleGroundFault(
+                Z1, Z2, Z0, phaseVoltage
+            );
+
+            equivalentImpedance = complexMagnitude(totalImpedance);
+
+        }
+
+        // Line-to-line fault
+        else if (type === "lineLine") {
+
+            const totalImpedance = complexAdd(Z1, Z2);
+
+            faultCurrent = calculateLineLineFault(
+                Z1, Z2, phaseVoltage
+            );
+
+            equivalentImpedance = complexMagnitude(totalImpedance);
+
+        }
+
+        // Double line-to-ground fault
+        else if (type === "doubleGround") {
+
+            result = calculateDoubleGroundFault(
+                Z1, Z2, Z0, phaseVoltage
+            );
+
+            faultCurrent = result.groundCurrent;
+
+            const Z2plusZ0 = complexAdd(Z2, Z0);
+
+            const parallelImpedance = complexDivide(
+                complexMultiply(Z2, Z0),
+                Z2plusZ0
+            );
+
+            const totalImpedance = complexAdd(
+                Z1, parallelImpedance
+            );
+
+            equivalentImpedance = complexMagnitude(totalImpedance);
+
+            additionalResults = `
+                <p><strong>Positive Sequence Current:</strong>
+                ${result.I1.toFixed(2)} A</p>
+
+                <p><strong>Negative Sequence Current:</strong>
+                ${result.I2.toFixed(2)} A</p>
+
+                <p><strong>Zero Sequence Current:</strong>
+                ${result.I0.toFixed(2)} A</p>
+            `;
+        }
+
+        // Calculate three-phase fault level only
+        const faultLevel = type === "threePhase"
+            ? (Math.sqrt(3) * lineVoltage * faultCurrent) / 1000000
+            : null;
+
+        // Display results
+faultResult.innerHTML = `
+    <div class="fault-results">
+
+        <h3>${faultDescriptions[type]} Results</h3>
+
+        <div class="fault-result-grid">
+
+            <div class="fault-result-card">
+                <span>${currentLabel}</span>
+                <h2>${faultCurrent.toFixed(2)} A</h2>
+                <p>${(faultCurrent / 1000).toFixed(4)} kA</p>
+            </div>
+
+            <div class="fault-result-card">
+                <span>Equivalent Impedance</span>
+                <h2>${equivalentImpedance.toFixed(4)} Ω</h2>
+            </div>
+
+            ${faultLevel !== null ? `
+                <div class="fault-result-card">
+                    <span>Three-Phase Fault Level</span>
+                    <h2>${faultLevel.toFixed(4)} MVA</h2>
+                </div>
+            ` : ""}
+
+            <div class="fault-result-card">
+                <span>Phase Voltage</span>
+                <h2>${phaseVoltage.toFixed(2)} V</h2>
+            </div>
+
+            <div class="fault-result-card">
+                <span>Line Voltage</span>
+                <h2>${lineVoltage.toFixed(2)} V</h2>
+            </div>
+
+        </div>
+
+        ${type === "doubleGround" ? `
+            <h4>Sequence Currents</h4>
+
+            <div class="fault-result-grid">
+
+                <div class="fault-result-card">
+                    <span>Positive Sequence (I₁)</span>
+                    <h2>${additionalResults ? "" : ""}${result.I1.toFixed(2)} A</h2>
+                </div>
+
+                <div class="fault-result-card">
+                    <span>Negative Sequence (I₂)</span>
+                    <h2>${result.I2.toFixed(2)} A</h2>
+                </div>
+
+                <div class="fault-result-card">
+                    <span>Zero Sequence (I₀)</span>
+                    <h2>${result.I0.toFixed(2)} A</h2>
+                </div>
+
+                <div class="fault-result-card">
+                    <span>Ground Current (3I₀)</span>
+                    <h2>${faultCurrent.toFixed(2)} A</h2>
+                </div>
+
+            </div>
+        ` : ""}
+
+        <p class="fault-assumptions">
+            Results assume a solid fault and supplied equivalent
+            sequence impedances at the fault location.
+            This is a simplified symmetrical-component calculation,
+            not a complete IEC 60909 study.
+        </p>
+
+    </div>
+`;
+
+    } catch (error) {
+
+        alert(error.message);
+
+    }
+
+});
+});

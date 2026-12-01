@@ -438,3 +438,58 @@ console.log(
 </div>
 
 </section>
+<section class="calculator">
+
+    <h2>Electrical Fault Current Calculator</h2>
+
+    <label for="faultType">Fault Type</label>
+    <select id="faultType">
+        <option value="threePhase">Three-Phase Fault</option>
+        <option value="singleGround">Single Line-to-Ground Fault</option>
+        <option value="lineLine">Line-to-Line Fault</option>
+        <option value="doubleGround">Double Line-to-Ground Fault</option>
+    </select>
+
+    <label for="faultVoltage">System Voltage (V)</label>
+    <input type="number" id="faultVoltage"
+        placeholder="Enter system voltage">
+
+    <label for="faultVoltageType">Voltage Type</label>
+    <select id="faultVoltageType">
+        <option value="line">Line-to-Line Voltage</option>
+        <option value="phase">Phase Voltage</option>
+    </select>
+
+<h3>Sequence Impedances</h3>
+
+<h4>Positive Sequence (Z₁)</h4>
+
+<label for="positiveResistance">Positive Sequence Resistance (R₁) (Ω)</label>
+<input type="number" id="positiveResistance" placeholder="Enter R1">
+
+<label for="positiveReactance">Positive Sequence Reactance (X₁) (Ω)</label>
+<input type="number" id="positiveReactance" placeholder="Enter X1">
+
+
+<h4>Negative Sequence (Z₂)</h4>
+
+<label for="negativeResistance">Negative Sequence Resistance (R₂) (Ω)</label>
+<input type="number" id="negativeResistance" placeholder="Enter R2">
+
+<label for="negativeReactance">Negative Sequence Reactance (X₂) (Ω)</label>
+<input type="number" id="negativeReactance" placeholder="Enter X2">
+
+
+<h4>Zero Sequence (Z₀)</h4>
+
+<label for="zeroResistance">Zero Sequence Resistance (R₀) (Ω)</label>
+<input type="number" id="zeroResistance" placeholder="Enter R0">
+
+<label for="zeroReactance">Zero Sequence Reactance (X₀) (Ω)</label>
+<input type="number" id="zeroReactance" placeholder="Enter X0">
+
+    <button id="faultCalculateBtn">Calculate Fault Current</button>
+
+    <div id="faultResult"></div>
+
+</section>
