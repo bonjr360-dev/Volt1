@@ -297,3 +297,162 @@ button:hover {
     }
 
 }
+/* POWER FACTOR CORRECTION DASHBOARD */
+
+.pfc-dashboard {
+    margin-top: 25px;
+    padding: 20px;
+    border-radius: 16px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+}
+
+.pfc-hero {
+    text-align: center;
+    padding: 30px 15px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #0f172a, #1e40af);
+    color: white;
+    margin-bottom: 25px;
+}
+
+.pfc-hero span {
+    font-size: 13px;
+    letter-spacing: 1.5px;
+    font-weight: bold;
+}
+
+.pfc-hero h2 {
+    font-size: 42px;
+    margin: 12px 0;
+}
+
+.pfc-hero h2 small {
+    font-size: 18px;
+}
+
+.pfc-hero p {
+    font-size: 14px;
+    opacity: 0.85;
+}
+
+.pfc-dashboard h3 {
+    margin: 25px 0 15px;
+    color: #0f172a;
+}
+
+.pfc-comparison {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.pfc-pf-box {
+    flex: 1;
+    min-width: 130px;
+    text-align: center;
+    padding: 20px;
+    background: white;
+    border-radius: 12px;
+    border: 1px solid #e2e8f0;
+}
+
+.pfc-pf-box span {
+    display: block;
+    font-size: 13px;
+    color: #64748b;
+    margin-bottom: 10px;
+}
+
+.pfc-pf-box strong {
+    font-size: 30px;
+    color: #2563eb;
+}
+
+.pfc-arrow {
+    font-size: 28px;
+    color: #2563eb;
+}
+
+.pfc-results {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 15px;
+}
+
+.pfc-result-card {
+    padding: 20px;
+    background: white;
+    border-radius: 12px;
+    border: 1px solid #e2e8f0;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.pfc-result-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+}
+
+.pfc-result-card h4 {
+    font-size: 13px;
+    color: #64748b;
+    margin-bottom: 12px;
+}
+
+.pfc-result-card p {
+    font-size: 22px;
+    font-weight: bold;
+    color: #0f172a;
+}
+
+.pfc-summary {
+    margin-top: 25px;
+    padding: 20px;
+    background: #eff6ff;
+    border-left: 4px solid #2563eb;
+    border-radius: 10px;
+}
+
+.pfc-summary p {
+    margin: 10px 0;
+    color: #334155;
+}
+
+.pfc-assumptions {
+    margin-top: 20px;
+    padding: 15px;
+    background: #fff7ed;
+    border-left: 4px solid #f59e0b;
+    border-radius: 8px;
+    color: #7c2d12;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+/* MOBILE RESPONSIVENESS */
+
+@media (max-width: 600px) {
+
+    .pfc-dashboard {
+        padding: 12px;
+    }
+
+    .pfc-hero h2 {
+        font-size: 34px;
+    }
+
+    .pfc-comparison {
+        gap: 10px;
+    }
+
+    .pfc-pf-box {
+        min-width: 110px;
+    }
+
+    .pfc-result-card p {
+        font-size: 19px;
+    }
+
+}

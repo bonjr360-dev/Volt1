@@ -493,3 +493,81 @@ console.log(
     <div id="faultResult"></div>
 
 </section>
+<!-- POWER FACTOR CORRECTION CALCULATOR -->
+
+<section class="calculator">
+
+    <h2>Power Factor Correction Calculator</h2>
+
+    <p>Calculate the capacitor bank required to improve your system power factor.</p>
+
+    <label for="pfcPhase">System Type</label>
+    <select id="pfcPhase">
+        <option value="single">Single Phase</option>
+        <option value="three">Three Phase</option>
+    </select>
+
+
+    <h3>Load Information</h3>
+
+    <label for="pfcPower">Active Power</label>
+    <input type="number" id="pfcPower"
+        placeholder="Enter active power">
+
+    <label for="pfcPowerUnit">Power Unit</label>
+    <select id="pfcPowerUnit">
+        <option value="kW">Kilowatts (kW)</option>
+        <option value="MW">Megawatts (MW)</option>
+    </select>
+
+
+    <label for="pfcInitialPF">Initial Power Factor</label>
+    <input type="number" id="pfcInitialPF"
+        placeholder="Example: 0.75" step="any">
+
+
+    <label for="pfcTargetPF">Target Power Factor</label>
+    <input type="number" id="pfcTargetPF"
+        placeholder="Example: 0.95" step="any">
+
+
+    <h3>Electrical System Parameters</h3>
+
+    <label for="pfcVoltage">System Voltage</label>
+    <input type="number" id="pfcVoltage"
+        placeholder="Enter voltage" step="any">
+
+    <label for="pfcVoltageUnit">Voltage Unit</label>
+    <select id="pfcVoltageUnit">
+        <option value="V">Volts (V)</option>
+        <option value="kV">Kilovolts (kV)</option>
+    </select>
+
+
+    <label for="pfcFrequency">System Frequency</label>
+    <select id="pfcFrequency">
+        <option value="50">50 Hz</option>
+        <option value="60">60 Hz</option>
+    </select>
+
+
+    <div id="pfcConnectionContainer">
+
+        <label for="pfcConnection">Capacitor Bank Connection</label>
+
+        <select id="pfcConnection">
+            <option value="delta">Delta Connection</option>
+            <option value="star">Star Connection</option>
+        </select>
+
+    </div>
+
+
+    <button id="pfcCalculateBtn">
+        Calculate Power Factor Correction
+    </button>
+
+
+    <div id="pfcResult"></div>
+
+</section>

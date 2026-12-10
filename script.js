@@ -2020,3 +2020,222 @@ faultResult.innerHTML = `
 
 });
 });
+// POWER FACTOR CORRECTION CALCULATOR
+
+function initializePFC() {
+
+    const pfcPhase = document.getElementById("pfcPhase");
+    const pfcConnectionContainer = document.getElementById("pfcConnectionContainer");
+
+    const pfcPower = document.getElementById("pfcPower");
+    const pfcPowerUnit = document.getElementById("pfcPowerUnit");
+
+    const pfcInitialPF = document.getElementById("pfcInitialPF");
+    const pfcTargetPF = document.getElementById("pfcTargetPF");
+
+    const pfcVoltage = document.getElementById("pfcVoltage");
+    const pfcVoltageUnit = document.getElementById("pfcVoltageUnit");
+
+    const pfcFrequency = document.getElementById("pfcFrequency");
+    const pfcConnection = document.getElementById("pfcConnection");
+
+    const pfcCalculateBtn = document.getElementById("pfcCalculateBtn");
+    const pfcResult = document.getElementById("pfcResult");
+
+    if (!pfcPhase || !pfcConnectionContainer) {
+        console.error("PFC HTML elements not found.");
+        return;
+    }
+
+    function updatePFCConnection() {
+
+        if (pfcPhase.value === "three") {
+            pfcConnectionContainer.style.display = "block";
+        } else {
+            pfcConnectionContainer.style.display = "none";
+        }
+
+    }
+
+    pfcPhase.addEventListener("change", updatePFCConnection);
+    // Calculate Power Factor Correction
+
+pfcCalculateBtn.addEventListener("click", function () {
+
+    const phase = pfcPhase.value;
+
+    let power = Number(pfcPower.value);
+    const powerUnit = pfcPowerUnit.value;
+
+    const initialPF = Number(pfcInitialPF.value);
+    const targetPF = Number(pfcTargetPF.value);
+
+    let voltage = Number(pfcVoltage.value);
+    const voltageUnit = pfcVoltageUnit.value;
+
+    const frequency = Number(pfcFrequency.value);
+
+    // Convert power to kW
+    if (powerUnit === "MW") {
+        power *= 1000;
+    }
+
+    // Convert voltage to volts
+    if (voltageUnit === "kV") {
+        voltage *= 1000;
+    }
+
+    // Validate inputs
+    if (
+        !Number.isFinite(power) || power <= 0 ||
+        !Number.isFinite(voltage) || voltage <= 0 ||
+        !Number.isFinite(initialPF) || initialPF <= 0 || initialPF >= 1 ||
+        !Number.isFinite(targetPF) || targetPF <= initialPF || targetPF > 1
+    ) {
+        pfcResult.innerHTML = `
+            <p class="error">
+                Please enter valid values. Target PF must be greater
+                than initial PF and cannot exceed 1.
+            </p>
+        `;
+        return;
+    }
+
+    // Calculate power factor angles
+    const phi1 = Math.acos(initialPF);
+    const phi2 = Math.acos(targetPF);
+
+    // Calculate reactive power
+    const Q1 = power * Math.tan(phi1);
+    const Q2 = power * Math.tan(phi2);
+
+    // Required capacitor bank
+    const Qc = Q1 - Q2;
+
+    // Apparent power
+    const S1 = power / initialPF;
+    const S2 = power / targetPF;
+
+    // Calculate capacitor current
+    let capacitorCurrent;
+
+    if (phase === "single") {
+        capacitorCurrent = (Qc * 1000) / voltage;
+    } else {
+        capacitorCurrent = (Qc * 1000) / (Math.sqrt(3) * voltage);
+    }
+
+    // Calculate capacitance
+    const omega = 2 * Math.PI * frequency;
+
+    let capacitance;
+
+    if (phase === "single") {
+        capacitance = (Qc * 1000) / (omega * voltage ** 2);
+    } else if (pfcConnection.value === "delta") {
+        capacitance = (Qc * 1000) / (3 * omega * voltage ** 2);
+    } else {
+        capacitance = (Qc * 1000) / (omega * voltage ** 2);
+    }
+
+    // Convert capacitance to microfarad
+    capacitance *= 1000000;
+
+    // Display results
+    pfcResult.innerHTML = `
+    <div class="pfc-dashboard">
+
+        <div class="pfc-hero">
+            <span>REQUIRED CAPACITOR BANK</span>
+            <h2>${Qc.toFixed(2)} <small>kVAR</small></h2>
+            <p>Recommended reactive power compensation</p>
+        </div>
+
+        <h3>Power Factor Improvement</h3>
+
+        <div class="pfc-comparison">
+
+            <div class="pfc-pf-box">
+                <span>Before Correction</span>
+                <strong>${initialPF.toFixed(2)}</strong>
+            </div>
+
+            <div class="pfc-arrow">→</div>
+
+            <div class="pfc-pf-box">
+                <span>After Correction</span>
+                <strong>${targetPF.toFixed(2)}</strong>
+            </div>
+
+        </div>
+
+        <h3>Electrical Performance</h3>
+
+        <div class="pfc-results">
+
+            <div class="pfc-result-card">
+                <h4>Initial Reactive Power</h4>
+                <p>${Q1.toFixed(2)} kVAR</p>
+            </div>
+
+            <div class="pfc-result-card">
+                <h4>Corrected Reactive Power</h4>
+                <p>${Q2.toFixed(2)} kVAR</p>
+            </div>
+
+            <div class="pfc-result-card">
+                <h4>Initial Apparent Power</h4>
+                <p>${S1.toFixed(2)} kVA</p>
+            </div>
+
+            <div class="pfc-result-card">
+                <h4>Corrected Apparent Power</h4>
+                <p>${S2.toFixed(2)} kVA</p>
+            </div>
+
+            <div class="pfc-result-card">
+                <h4>Capacitor Current</h4>
+                <p>${capacitorCurrent.toFixed(2)} A</p>
+            </div>
+
+            <div class="pfc-result-card">
+                <h4>Capacitance per Phase</h4>
+                <p>${capacitance.toFixed(2)} μF</p>
+            </div>
+
+        </div>
+
+        <div class="pfc-summary">
+            <h3>Correction Summary</h3>
+            <p>Reactive power compensated: <strong>${Qc.toFixed(2)} kVAR</strong></p>
+            <p>Apparent power reduction: <strong>${(S1 - S2).toFixed(2)} kVA</strong></p>
+            <p>System: <strong>${phase === "single" ? "Single Phase" : "Three Phase"}</strong></p>
+            <p>Frequency: <strong>${frequency} Hz</strong></p>
+        </div>
+
+        <div class="pfc-assumptions">
+            <strong>Engineering Note:</strong>
+            Calculations assume a balanced, sinusoidal system with a lagging
+            initial power factor. Actual capacitor bank selection should
+            consider harmonics, voltage variations, protection and
+            switching requirements.
+        </div>
+
+    </div>
+`;
+
+});
+
+    updatePFCConnection();
+
+    console.log("Power Factor Correction Calculator initialized.");
+
+}
+
+// Wait until the HTML is ready
+
+if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initializePFC);
+} else {
+    initializePFC();
+}
