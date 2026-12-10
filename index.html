@@ -571,3 +571,91 @@ console.log(
     <div id="pfcResult"></div>
 
 </section>
+<!-- ELECTRICAL MOTOR CALCULATOR -->
+
+<section class="calculator">
+
+    <h2>Electrical Motor Calculator</h2>
+
+    <p>Calculate motor electrical performance, rated current, starting current and mechanical output.</p>
+
+    <h3>Motor Configuration</h3>
+
+    <label for="motorPhase">Motor Type</label>
+    <select id="motorPhase">
+        <option value="single">Single Phase</option>
+        <option value="three">Three Phase</option>
+    </select>
+
+
+    <h3>Motor Rating</h3>
+
+    <label for="motorPower">Rated Output Power</label>
+    <input type="number" id="motorPower"
+        placeholder="Enter motor rated output power" step="any">
+
+    <label for="motorPowerUnit">Power Unit</label>
+    <select id="motorPowerUnit">
+        <option value="kW">Kilowatts (kW)</option>
+        <option value="HP">Horsepower (HP)</option>
+    </select>
+
+
+    <h3>Electrical Parameters</h3>
+
+    <label for="motorVoltage">Rated Voltage</label>
+    <input type="number" id="motorVoltage"
+        placeholder="Enter rated voltage" step="any">
+
+    <label for="motorVoltageUnit">Voltage Unit</label>
+    <select id="motorVoltageUnit">
+        <option value="V">Volts (V)</option>
+        <option value="kV">Kilovolts (kV)</option>
+    </select>
+
+
+    <label for="motorPF">Power Factor</label>
+    <input type="number" id="motorPF"
+        placeholder="Example: 0.85" step="any">
+
+
+    <label for="motorEfficiency">Motor Efficiency (%)</label>
+    <input type="number" id="motorEfficiency"
+        placeholder="Example: 90" step="any">
+
+
+    <label for="motorFrequency">Supply Frequency</label>
+    <select id="motorFrequency">
+        <option value="50">50 Hz</option>
+        <option value="60">60 Hz</option>
+    </select>
+
+
+    <h3>Starting Characteristics</h3>
+
+    <label for="motorStartingMultiplier">
+        Starting Current Multiplier
+    </label>
+
+    <input type="number" id="motorStartingMultiplier"
+        value="6" step="any">
+
+    <small>Example: 6 means starting current is estimated at six times rated current.</small>
+
+
+    <h3>Mechanical Parameters</h3>
+
+    <label for="motorRPM">Rated Motor Speed (RPM)</label>
+
+    <input type="number" id="motorRPM"
+        placeholder="Optional: Enter rated RPM" step="any">
+
+
+    <button id="motorCalculateBtn">
+        Calculate Motor Performance
+    </button>
+
+
+    <div id="motorResult"></div>
+
+</section>

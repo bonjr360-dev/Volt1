@@ -5,11 +5,30 @@ function calculateCurrent() {
     const voltage = Number(document.getElementById("voltage").value);
     const pf = Number(document.getElementById("pf").value);
 
-    if (power <= 0 || voltage <= 0 || pf <= 0 || pf > 1) {
-        document.getElementById("result").textContent =
-            "Please enter valid values. Power factor must be between 0 and 1.";
-        return;
-    }
+   if (power <= 0) {
+    alert("Invalid Motor Power. Please enter a value greater than 0.");
+    return;
+}
+
+if (voltage <= 0) {
+    alert("Invalid Voltage. Please enter a value greater than 0.");
+    return;
+}
+
+if (efficiency <= 0) {
+    alert("Invalid Efficiency. Please enter a value greater than 0.");
+    return;
+}
+
+if (startingMultiplier <= 0) {
+    alert("Invalid Starting Multiplier. Please enter a value greater than 0.");
+    return;
+}
+
+if (pf <= 0 || pf > 1) {
+    alert("Invalid Power Factor. PF must be greater than 0 and cannot exceed 1.");
+    return;
+}
 
     const current = (power * 1000) /
         (Math.sqrt(3) * voltage * pf);
@@ -2238,4 +2257,284 @@ if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", initializePFC);
 } else {
     initializePFC();
+}
+// ELECTRICAL MOTOR CALCULATOR
+
+function initializeMotorCalculator() {
+
+    const motorPhase = document.getElementById("motorPhase");
+
+    const motorPower = document.getElementById("motorPower");
+    const motorPowerUnit = document.getElementById("motorPowerUnit");
+
+    const motorVoltage = document.getElementById("motorVoltage");
+    const motorVoltageUnit = document.getElementById("motorVoltageUnit");
+
+    const motorPF = document.getElementById("motorPF");
+    const motorEfficiency = document.getElementById("motorEfficiency");
+
+    const motorFrequency = document.getElementById("motorFrequency");
+
+    const motorStartingMultiplier = document.getElementById("motorStartingMultiplier");
+
+    const motorRPM = document.getElementById("motorRPM");
+
+    const motorCalculateBtn = document.getElementById("motorCalculateBtn");
+    const motorResult = document.getElementById("motorResult");
+
+    if (!motorPhase || !motorCalculateBtn || !motorResult) {
+        console.error("Motor Calculator HTML elements not found.");
+        return;
+    }
+// MOTOR PERFORMANCE CALCULATIONS
+
+motorCalculateBtn.addEventListener("click", function () {
+
+    // Read inputs
+    const phase = motorPhase.value;
+
+    let outputPower = Number(motorPower.value);
+    const powerUnit = motorPowerUnit.value;
+
+    let voltage = Number(motorVoltage.value);
+    const voltageUnit = motorVoltageUnit.value;
+
+    const pf = Number(motorPF.value);
+    const efficiencyPercent = Number(motorEfficiency.value);
+
+    const frequency = Number(motorFrequency.value);
+    const startingMultiplier = Number(motorStartingMultiplier.value);
+
+    const rpmInput = motorRPM.value.trim();
+    const rpm = rpmInput === "" ? null : Number(rpmInput);
+
+    // Convert HP to kW
+    if (powerUnit === "HP") {
+        outputPower *= 0.746;
+    }
+
+    // Convert voltage to volts
+    if (voltageUnit === "kV") {
+        voltage *= 1000;
+    }
+
+    const efficiency = efficiencyPercent / 100;
+
+    // Validate motor parameters
+
+if (!Number.isFinite(outputPower) || outputPower <= 0) {
+    motorResult.innerHTML = `<p class="error">Invalid Motor Power. Enter a value greater than 0.</p>`;
+    return;
+}
+
+if (!Number.isFinite(voltage) || voltage <= 0) {
+    motorResult.innerHTML = `<p class="error">Invalid Voltage. Enter a value greater than 0.</p>`;
+    return;
+}
+
+if (!Number.isFinite(efficiencyPercent) || efficiencyPercent <= 0 || efficiencyPercent > 100) {
+    motorResult.innerHTML = `<p class="error">Invalid Efficiency. Enter a value greater than 0% and not exceeding 100%.</p>`;
+    return;
+}
+
+if (!Number.isFinite(pf) || pf <= 0 || pf > 1) {
+    motorResult.innerHTML = `<p class="error">Invalid Power Factor. Enter a value greater than 0 and not exceeding 1.</p>`;
+    return;
+}
+
+if (!Number.isFinite(startingMultiplier) || startingMultiplier <= 0) {
+    motorResult.innerHTML = `<p class="error">Invalid Starting Multiplier. Enter a value greater than 0.</p>`;
+    return;
+}
+
+if (rpm !== null && (!Number.isFinite(rpm) || rpm <= 0)) {
+    motorResult.innerHTML = `<p class="error">Invalid Motor Speed. Enter a value greater than 0 RPM.</p>`;
+    return;
+}
+if (voltage <= 0) {
+    motorResult.innerHTML = `<p class="error">Invalid Voltage. Please enter a value greater than 0.</p>`;
+    return;
+}
+
+if (efficiency <= 0 || efficiency > 100) {
+    motorResult.innerHTML = `
+        <p class="error">
+            Invalid Efficiency. Enter a value greater than 0%
+            and not exceeding 100%.
+        </p>
+    `;
+    return;
+}
+
+if (startingMultiplier <= 0) {
+    motorResult.innerHTML = `<p class="error">Invalid Starting Multiplier. Please enter a value greater than 0.</p>`;
+    return;
+}
+
+if (pf <= 0 || pf > 1) {
+    motorResult.innerHTML = `<p class="error">Invalid Power Factor. PF must be greater than 0 and cannot exceed 1.</p>`;
+    return;
+}
+
+    // Electrical input power
+    const inputPower = outputPower / efficiency;
+
+    // Apparent power
+    const apparentPower = inputPower / pf;
+
+    // Reactive power
+    const reactivePower = Math.sqrt(
+        Math.max(0, apparentPower ** 2 - inputPower ** 2)
+    );
+
+    // Rated current
+    let ratedCurrent;
+
+    if (phase === "single") {
+        ratedCurrent = (apparentPower * 1000) / voltage;
+    } else {
+        ratedCurrent = (apparentPower * 1000) /
+            (Math.sqrt(3) * voltage);
+    }
+
+    // Starting current
+    const startingCurrent = ratedCurrent * startingMultiplier;
+
+    // Starting apparent power
+    let startingApparentPower;
+
+    if (phase === "single") {
+        startingApparentPower =
+            (voltage * startingCurrent) / 1000;
+    } else {
+        startingApparentPower =
+            (Math.sqrt(3) * voltage * startingCurrent) / 1000;
+    }
+
+    // Motor power losses
+    const powerLosses = inputPower - outputPower;
+
+    // Motor torque
+    const torque = rpm !== null
+        ? (9550 * outputPower) / rpm
+        : null;
+
+    // Display results
+    motorResult.innerHTML = `
+        <div class="motor-dashboard">
+
+            <div class="motor-hero">
+                <span>RATED MOTOR CURRENT</span>
+                <h2>${ratedCurrent.toFixed(2)} <small>A</small></h2>
+                <p>Full-load electrical current</p>
+            </div>
+
+            <h3>Motor Electrical Performance</h3>
+
+            <div class="motor-results">
+
+                <div class="motor-result-card">
+                    <h4>Electrical Input Power</h4>
+                    <p>${inputPower.toFixed(2)} kW</p>
+                </div>
+
+                <div class="motor-result-card">
+                    <h4>Mechanical Output Power</h4>
+                    <p>${outputPower.toFixed(2)} kW</p>
+                </div>
+
+                <div class="motor-result-card">
+                    <h4>Apparent Power</h4>
+                    <p>${apparentPower.toFixed(2)} kVA</p>
+                </div>
+
+                <div class="motor-result-card">
+                    <h4>Reactive Power</h4>
+                    <p>${reactivePower.toFixed(2)} kVAR</p>
+                </div>
+
+                <div class="motor-result-card">
+                    <h4>Motor Efficiency</h4>
+                    <p>${efficiencyPercent.toFixed(2)}%</p>
+                </div>
+
+                <div class="motor-result-card">
+                    <h4>Power Factor</h4>
+                    <p>${pf.toFixed(2)}</p>
+                </div>
+
+                <div class="motor-result-card">
+                    <h4>Power Losses</h4>
+                    <p>${powerLosses.toFixed(2)} kW</p>
+                </div>
+
+            </div>
+
+            <h3>Motor Starting Performance</h3>
+
+            <div class="motor-results">
+
+                <div class="motor-result-card">
+                    <h4>Starting Current</h4>
+                    <p>${startingCurrent.toFixed(2)} A</p>
+                </div>
+
+                <div class="motor-result-card">
+                    <h4>Starting Apparent Power</h4>
+                    <p>${startingApparentPower.toFixed(2)} kVA</p>
+                </div>
+
+                <div class="motor-result-card">
+                    <h4>Starting Current Multiplier</h4>
+                    <p>${startingMultiplier.toFixed(2)} ×</p>
+                </div>
+
+            </div>
+
+            <h3>Mechanical Performance</h3>
+
+            <div class="motor-results">
+
+                <div class="motor-result-card">
+                    <h4>Rated Speed</h4>
+                    <p>${rpm !== null ? rpm.toFixed(0) + " RPM" : "Not supplied"}</p>
+                </div>
+
+                <div class="motor-result-card">
+                    <h4>Shaft Torque</h4>
+                    <p>${torque !== null ? torque.toFixed(2) + " Nm" : "Not calculated"}</p>
+                </div>
+
+            </div>
+
+            <div class="motor-summary">
+                <h3>Motor Summary</h3>
+                <p>Motor type: <strong>${phase === "single" ? "Single Phase" : "Three Phase"}</strong></p>
+                <p>Rated voltage: <strong>${voltage.toFixed(1)} V</strong></p>
+                <p>Supply frequency: <strong>${frequency} Hz</strong></p>
+                <p>Rated output: <strong>${outputPower.toFixed(2)} kW</strong></p>
+            </div>
+
+            <div class="motor-assumptions">
+                <strong>Engineering Note:</strong>
+                Starting current is estimated using the entered
+                multiplier. Actual starting current depends on
+                motor design and starting method. Calculations
+                assume balanced sinusoidal operation and
+                constant rated voltage.
+            </div>
+
+        </div>
+    `;
+
+});
+    console.log("Electrical Motor Calculator initialized.");
+
+}
+// Initialize Motor Calculator after HTML loads
+
+if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initializeMotorCalculator);
+} else {
+    initializeMotorCalculator();
 }

@@ -456,3 +456,119 @@ button:hover {
     }
 
 }
+/* ELECTRICAL MOTOR CALCULATOR DASHBOARD */
+
+.motor-dashboard {
+    margin-top: 25px;
+    padding: 20px;
+    border-radius: 16px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+}
+
+.motor-hero {
+    text-align: center;
+    padding: 30px 15px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #0f172a, #1e40af);
+    color: white;
+    margin-bottom: 25px;
+}
+
+.motor-hero span {
+    font-size: 13px;
+    letter-spacing: 1.5px;
+    font-weight: bold;
+}
+
+.motor-hero h2 {
+    font-size: 42px;
+    margin: 12px 0;
+}
+
+.motor-hero h2 small {
+    font-size: 18px;
+}
+
+.motor-hero p {
+    font-size: 14px;
+    opacity: 0.85;
+}
+
+.motor-dashboard h3 {
+    margin: 25px 0 15px;
+    color: #0f172a;
+}
+
+.motor-results {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 15px;
+}
+
+.motor-result-card {
+    padding: 20px;
+    background: white;
+    border-radius: 12px;
+    border: 1px solid #e2e8f0;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.motor-result-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+}
+
+.motor-result-card h4 {
+    font-size: 13px;
+    color: #64748b;
+    margin-bottom: 12px;
+}
+
+.motor-result-card p {
+    font-size: 22px;
+    font-weight: bold;
+    color: #0f172a;
+}
+
+.motor-summary {
+    margin-top: 25px;
+    padding: 20px;
+    background: #eff6ff;
+    border-left: 4px solid #2563eb;
+    border-radius: 10px;
+}
+
+.motor-summary p {
+    margin: 10px 0;
+    color: #334155;
+}
+
+.motor-assumptions {
+    margin-top: 20px;
+    padding: 15px;
+    background: #fff7ed;
+    border-left: 4px solid #f59e0b;
+    border-radius: 8px;
+    color: #7c2d12;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+/* MOBILE RESPONSIVENESS */
+
+@media (max-width: 600px) {
+
+    .motor-dashboard {
+        padding: 12px;
+    }
+
+    .motor-hero h2 {
+        font-size: 34px;
+    }
+
+    .motor-result-card p {
+        font-size: 19px;
+    }
+
+}
