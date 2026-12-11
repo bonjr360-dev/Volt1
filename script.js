@@ -1,39 +1,47 @@
-console.log("Ohms Law JavaScript loaded");
-console.log("Ohms calculator:", document.getElementById("ohmsMode"));
 function calculateCurrent() {
-    const power = Number(document.getElementById("power").value);
-    const voltage = Number(document.getElementById("voltage").value);
-    const pf = Number(document.getElementById("pf").value);
 
-   if (power <= 0) {
-    alert("Invalid Motor Power. Please enter a value greater than 0.");
-    return;
-}
+    const powerInput = document.getElementById("power");
+    const voltageInput = document.getElementById("voltage");
+    const pfInput = document.getElementById("pf");
+    const result = document.getElementById("result");
 
-if (voltage <= 0) {
-    alert("Invalid Voltage. Please enter a value greater than 0.");
-    return;
-}
+    if (!powerInput || !voltageInput || !pfInput || !result) return;
 
-if (efficiency <= 0) {
-    alert("Invalid Efficiency. Please enter a value greater than 0.");
-    return;
-}
+    const power = Number(powerInput.value);
+    const voltage = Number(voltageInput.value);
+    const pf = Number(pfInput.value);
 
-if (startingMultiplier <= 0) {
-    alert("Invalid Starting Multiplier. Please enter a value greater than 0.");
-    return;
-}
+    if (
+        powerInput.value.trim() === "" ||
+        voltageInput.value.trim() === "" ||
+        pfInput.value.trim() === ""
+    ) {
+        result.textContent = "Please fill in all fields.";
+        return;
+    }
 
-if (pf <= 0 || pf > 1) {
-    alert("Invalid Power Factor. PF must be greater than 0 and cannot exceed 1.");
-    return;
-}
+    if (!Number.isFinite(power) || power <= 0) {
+        result.textContent =
+            "Invalid Active Power. Please enter a value greater than 0 kW.";
+        return;
+    }
+
+    if (!Number.isFinite(voltage) || voltage <= 0) {
+        result.textContent =
+            "Invalid Line Voltage. Please enter a value greater than 0 V.";
+        return;
+    }
+
+    if (!Number.isFinite(pf) || pf <= 0 || pf > 1) {
+        result.textContent =
+            "Invalid Power Factor. PF must be greater than 0 and cannot exceed 1.";
+        return;
+    }
 
     const current = (power * 1000) /
         (Math.sqrt(3) * voltage * pf);
 
-    document.getElementById("result").textContent =
+    result.textContent =
         "Current = " + current.toFixed(2) + " A";
 }
 function calculateSinglePhase() {
@@ -2674,3 +2682,22 @@ if ("serviceWorker" in navigator) {
     });
 
 }
+// =====================================
+// VOLTEDGE CURRENT CALCULATOR WIRING
+// =====================================
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    const threePhaseButton = document.getElementById("threePhaseCalculateBtn");
+
+    if (threePhaseButton) {
+        threePhaseButton.addEventListener("click", calculateCurrent);
+    }
+
+    const singlePhaseButton = document.getElementById("singlePhaseCalculateBtn");
+
+    if (singlePhaseButton) {
+        singlePhaseButton.addEventListener("click", calculateSinglePhase);
+    }
+
+});
