@@ -5,6 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Electrical Engineering Calculator</title>
     <link rel="stylesheet" href="style.css">
+    <!-- PWA Configuration -->
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0d6efd">
 </head>
 <body>
 
@@ -12,9 +15,144 @@
         <h1>Electrical Engineering Calculator</h1>
         <p>Your electrical calculations made simple.</p>
     </header>
+<!-- VOLTEDGE DASHBOARD -->
 
+<section id="dashboard" class="dashboard">
+
+  <div class="dashboard-header">
+    <h1>VoltEdge ⚡</h1>
+    <p>Your Electrical Engineering Calculator Hub</p>
+
+    <div class="calculator-count">
+        <span id="totalCalculators">12</span>
+        <small>Available Calculators</small>
+    </div>
+</div>
+
+   <div class="dashboard-search">
+    <input
+        type="text"
+        id="calculatorSearch"
+        placeholder="Search for a calculator..."
+    >
+
+    <select id="categoryFilter">
+        <option value="all">All Categories</option>
+        <option value="power">Power Systems</option>
+        <option value="fundamentals">Electrical Fundamentals</option>
+        <option value="cables">Cables & Installation</option>
+        <option value="energy">Energy Management</option>
+        <option value="machines">Electrical Machines</option>
+        <option value="protection">Protection & Fault Analysis</option>
+    </select>
+</div>
+
+    <div class="calculator-grid">
+
+       <button class="calculator-card"
+    data-calculator="threePhaseCurrentCalculator"
+    data-category="power">
+            <span>⚡</span>
+            <h3>Three-Phase Current</h3>
+            <p>Calculate three-phase current.</p>
+        </button>
+
+        <button class="calculator-card" 
+        data-calculator="singlePhaseCurrentCalculator" 
+        	data-category="power">
+            <span>🔌</span>
+            <h3>Single-Phase Current</h3>
+            <p>Calculate single-phase current.</p>
+        </button>
+
+ <button class="calculator-card"
+    data-calculator="ohmsLawCalculator"
+    data-category="fundamentals">
+            <span>📐</span>
+            <h3>Ohm's Law</h3>
+            <p>Calculate voltage, current and resistance.</p>
+        </button>
+
+        <button class="calculator-card" 
+        data-calculator="powerFactorCalculator"
+        data-category="power">
+            <span>📊</span>
+            <h3>Power Factor</h3>
+            <p>Calculate power factor and related quantities.</p>
+        </button>
+
+        <button class="calculator-card" 
+        data-calculator="voltageDropCalculator"
+        data-category="cables">
+            <span>📉</span>
+            <h3>Voltage Drop</h3>
+            <p>Calculate voltage drop in electrical cables.</p>
+        </button>
+
+        <button class="calculator-card" 
+        data-calculator="cableSizingCalculator"
+        data-category="cables">
+            <span>🔧</span>
+            <h3>Cable Sizing</h3>
+            <p>Find suitable electrical cable sizes.</p>
+        </button>
+
+        <button class="calculator-card" 
+        data-calculator="electricalPowerCalculator"
+        data-category="power">
+            <span>⚙️</span>
+            <h3>Electrical Power</h3>
+            <p>Calculate electrical power quantities.</p>
+        </button>
+
+        <button class="calculator-card" 
+        data-calculator="energyCalculator" 
+        data-category="energy">
+            <span>🔋</span>
+            <h3>Energy & Cost</h3>
+            <p>Calculate energy consumption and electricity costs.</p>
+        </button>
+
+        <button class="calculator-card" 
+        data-calculator="transformerCalculator"
+        data-category="machines">
+            <span>🔌</span>
+            <h3>Transformer</h3>
+            <p>Calculate transformer parameters.</p>
+        </button>
+
+        <button class="calculator-card" 
+        data-calculator="faultCalculator"
+        data-category="protection">
+            <span>⚠️</span>
+            <h3>Fault Current</h3>
+            <p>Calculate electrical fault currents.</p>
+        </button>
+
+        <button class="calculator-card" 
+        data-calculator="pfcCalculator"
+        data-category="protection">
+            <span>📈</span>
+            <h3>Power Factor Correction</h3>
+            <p>Calculate capacitor bank requirements.</p>
+        </button>
+
+        <button class="calculator-card" 
+        data-calculator="motorCalculator"
+        data-category="machines">
+            <span>🌀</span>
+            <h3>Motor Calculator</h3>
+            <p>Calculate electrical motor parameters.</p>
+        </button>
+
+    </div>
+
+</section>
     <main>
-        <section class="calculator">
+        <button id="backToDashboard" class="back-button" style="display: none;">
+    ← Back to Calculators
+</button>
+        <section class="calculator" id="threePhaseCurrentCalculator">
             <h2>Three-Phase Current Calculator</h2>
 
             <label for="power">Active Power (kW)</label>
@@ -32,12 +170,7 @@
 
             <h3 id="result">Result will appear here</h3>
         </section>
-    </main>
-
-    <script src="script.js"></script>
-</body>
-</html>
-<section class="calculator">
+<section class="calculator" id="singlePhaseCurrentCalculator">
     <h2>Single-Phase Current Calculator</h2>
 
     <label for="singlePower">Power (kW)</label>
@@ -60,7 +193,7 @@
     <p id="singleResult"></p>
 </section>
 
-<section class="calculator">
+<section class="calculator" id="ohmsLawCalculator">
     <h2>Ohm's Law Calculator</h2>
 
     <label for="ohmsMode">Select parameter to calculate:</label>
@@ -84,7 +217,7 @@
 
     <p id="ohmsResult">Your result will appear here.</p>
 </section>
-<section class="calculator">
+<section class="calculator" id="powerFactorCalculator">
     <h2>Power Factor Calculator</h2>
 
     <label for="pfPower">Active Power (kW)</label>
@@ -97,11 +230,7 @@
 
     <div id="pfResult"></div>
 </section>
-console.log(
-    "Ohms calculator:",
-    document.getElementById("ohmsMode")
-);
-<section class="calculator">
+<section class="calculator" id="voltageDropCalculator">
     <h2>Voltage Drop Calculator</h2>
 
     <label for="vdSystem">Circuit Type</label>
@@ -176,7 +305,7 @@ console.log(
 <!-- CABLE SIZING ASSISTANT -->
 <!-- ============================= -->
 
-<section class="calculator">
+<section class="calculator" id="cableSizingCalculator">
 
     <h2>Cable Sizing Assistant</h2>
 
@@ -250,7 +379,7 @@ console.log(
 <!-- ELECTRICAL POWER CALCULATOR -->
 <!-- ============================= -->
 
-<section class="calculator">
+<section class="calculator" id="electricalPowerCalculator">
 
     <h2>Electrical Power Calculator</h2>
 
@@ -304,7 +433,7 @@ console.log(
     <div id="powerTriangle"></div>
 
 </section>
-<section class="calculator">
+<section class="calculator" id="energyCalculator">
 
     <h2>Energy Consumption & Cost Calculator</h2>
 
@@ -354,7 +483,7 @@ console.log(
     <div id="energyResult"></div>
 
 </section>
-<section class="calculator">
+<section class="calculator" id="transformerCalculator">
 
     <h2>Transformer Calculator</h2>
 
@@ -438,7 +567,7 @@ console.log(
 </div>
 
 </section>
-<section class="calculator">
+<section class="calculator" id="faultCalculator">
 
     <h2>Electrical Fault Current Calculator</h2>
 
@@ -495,7 +624,8 @@ console.log(
 </section>
 <!-- POWER FACTOR CORRECTION CALCULATOR -->
 
-<section class="calculator">
+
+<section class="calculator" id="pfcCalculator">
 
     <h2>Power Factor Correction Calculator</h2>
 
@@ -573,7 +703,7 @@ console.log(
 </section>
 <!-- ELECTRICAL MOTOR CALCULATOR -->
 
-<section class="calculator">
+<section class="calculator" id="motorCalculator">
 
     <h2>Electrical Motor Calculator</h2>
 
@@ -659,3 +789,8 @@ console.log(
     <div id="motorResult"></div>
 
 </section>
+</main>
+
+<script src="script.js"></script>
+</body>
+</html>

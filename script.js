@@ -2538,3 +2538,139 @@ if (document.readyState === "loading") {
 } else {
     initializeMotorCalculator();
 }
+// =====================================
+// VOLTEDGE DASHBOARD NAVIGATION
+// =====================================
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    const dashboard = document.getElementById("dashboard");
+    const calculatorCards = document.querySelectorAll(".calculator-card");
+    // Automatically count available calculators
+const totalCalculators = document.getElementById("totalCalculators");
+
+totalCalculators.textContent = calculatorCards.length;
+    const calculators = document.querySelectorAll("main .calculator");
+
+    // Initially hide all calculators
+    calculators.forEach(calculator => {
+        calculator.style.display = "none";
+    });
+
+    // Open selected calculator
+    calculatorCards.forEach(card => {
+
+        card.addEventListener("click", function () {
+
+            const calculatorId = this.dataset.calculator;
+            const selectedCalculator = document.getElementById(calculatorId);
+
+            if (!selectedCalculator) {
+                alert("Calculator not found. Please check its HTML ID.");
+                return;
+            }
+
+            dashboard.style.display = "none";
+            backButton.style.display = "inline-block";
+
+            calculators.forEach(calculator => {
+                calculator.style.display = "none";
+            });
+
+            selectedCalculator.style.display = "block";
+
+            window.scrollTo({
+                top: 0,
+                behavior: "smooth"
+            });
+
+        });
+
+    });
+    // Back to dashboard
+const backButton = document.getElementById("backToDashboard");
+
+backButton.addEventListener("click", function () {
+
+    calculators.forEach(calculator => {
+        calculator.style.display = "none";
+    });
+
+    dashboard.style.display = "block";
+    backButton.style.display = "none";
+
+    window.scrollTo({
+        top: 0,
+        behavior: "smooth"
+    });
+
+});
+// VOLTEDGE SEARCH & CATEGORY FILTER
+// =====================================
+
+const searchInput = document.getElementById("calculatorSearch");
+const categoryFilter = document.getElementById("categoryFilter");
+
+function filterCalculators() {
+
+    const searchTerm = searchInput.value.toLowerCase().trim();
+    const selectedCategory = categoryFilter.value;
+
+    let visibleCount = 0;
+
+    calculatorCards.forEach(card => {
+
+        const calculatorName = card.textContent.toLowerCase();
+        const cardCategory = card.dataset.category;
+
+        const matchesSearch = calculatorName.includes(searchTerm);
+
+        const matchesCategory =
+            selectedCategory === "all" ||
+            cardCategory === selectedCategory;
+
+        if (matchesSearch && matchesCategory) {
+            card.style.display = "block";
+            visibleCount++;
+        } else {
+            card.style.display = "none";
+        }
+
+    });
+
+    // Update calculator count
+    totalCalculators.textContent = visibleCount;
+}
+
+// Listen for search and category changes
+searchInput.addEventListener("input", filterCalculators);
+categoryFilter.addEventListener("change", filterCalculators);
+
+});
+// =====================================
+// VOLTEDGE SERVICE WORKER REGISTRATION
+// =====================================
+
+if ("serviceWorker" in navigator) {
+
+    window.addEventListener("load", () => {
+
+        navigator.serviceWorker.register("./service-worker.js")
+
+            .then(registration => {
+                console.log(
+                    "VoltEdge Service Worker registered successfully:",
+                    registration.scope
+                );
+            })
+
+            .catch(error => {
+                console.error(
+                    "VoltEdge Service Worker registration failed:",
+                    error
+                );
+            });
+
+    });
+
+}
